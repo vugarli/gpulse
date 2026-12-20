@@ -1,7 +1,20 @@
 package sim
 
-import "context"
+import (
+	"context"
 
-type Sink interface {
-	Send(stx context.Context, obj interface{}) error
+	"github.com/vugarli/gpulse/internal/sim/models"
+)
+
+type Payload interface {
+	*models.Message | *models.Truth
+}
+
+type Sink[T Payload] interface {
+	Send(ctx context.Context, batch []T) error
+	Close() error
+}
+
+type ClosableSink interface {
+	Close() error
 }

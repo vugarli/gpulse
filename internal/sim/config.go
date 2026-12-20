@@ -3,6 +3,8 @@ package sim
 import (
 	"runtime"
 	"time"
+
+	"github.com/vugarli/gpulse/internal/sim/models"
 )
 
 type SimConfig struct {
@@ -19,8 +21,8 @@ type SimConfig struct {
 	MaxSpeed float64
 	MinSpeed float64
 
-	Sinks     []Sink
-	TruthSink Sink
+	Sinks     []Sink[*models.Message]
+	TruthSink Sink[*models.Truth]
 }
 
 /*
@@ -45,6 +47,12 @@ func (sc *SimConfig) applyDefaults() {
 	}
 	if sc.Workers == 0 {
 		sc.Workers = runtime.NumCPU()
+	}
+	if sc.MaxSpeed == 0.0 {
+		sc.MaxSpeed = 20
+	}
+	if sc.MinSpeed == 0.0 {
+		sc.MinSpeed = 5
 	}
 
 }

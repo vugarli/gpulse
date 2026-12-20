@@ -2,6 +2,7 @@ package sim
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"time"
@@ -39,6 +40,7 @@ type worker struct {
 	entities  []*Entity
 	outBuffer []*models.Message
 	// will later add stuff related to fault injection, devices
+	// TODO truthOutBuffer
 }
 
 func (w *worker) tick(now time.Time, dt time.Duration) {
@@ -66,12 +68,14 @@ func (w *worker) tick(now time.Time, dt time.Duration) {
 	}
 }
 
-func (engine *Engine) Run(ctx context.Context) error {
+func (engine *Engine) Run(ctx context.Context) (err error) {
+
 	entities := engine.spawn()
 	shards := make([][]*Entity, engine.config.Workers)
 	for i, e := range entities {
 		shards[i%engine.config.Workers] = append(shards[i%engine.config.Workers], e)
 	}
+
 	workers := make([]*worker, engine.config.Workers)
 	for i, s := range shards {
 		workers = append(workers, &worker{
@@ -81,17 +85,38 @@ func (engine *Engine) Run(ctx context.Context) error {
 	}
 
 	out := make(chan []*models.Message, 4)
-	go func() {
-		for batch := range out {
-			for _, s := range engine.config.Sinks {
-				if err := s.Send(ctx, batch); err != nil {
+	truth := make(chan []*models.Truth, 4)
+
+	sinkWg := sync.WaitGroup{}
+	sinkWg.Go(
+		func() {
+			for batch := range out {
+				for _, s := range engine.config.Sinks {
+					if err := s.Send(context.Background(), batch); err != nil {
+						//report err
+					}
+				}
+			}
+		})
+
+	truthSinkWg := sync.WaitGroup{}
+	truthSinkWg.Go(
+		func() {
+			for batch := range truth {
+				if err := engine.config.TruthSink.Send(context.Background(), batch); err != nil {
 					//report err
 				}
 			}
-		}
+		})
+
+	defer func() {
+		close(out)
+		close(truth)
+		err = errors.Join(err, closeSinks(&sinkWg, engine.config.Sinks...), closeSinks(&truthSinkWg, engine.config.TruthSink))
 	}()
 
 	wallStart := time.Now()
+
 	for tick := 0; ; tick++ {
 
 		simNow := engine.config.StartTime.Add(time.Duration(tick) * engine.config.TickDuration)
@@ -122,5 +147,14 @@ func (engine *Engine) Run(ctx context.Context) error {
 			return ctx.Err()
 		}
 	}
+}
 
+// Waits for sinks to finish and closes them
+func closeSinks[P Payload](sw *sync.WaitGroup, sinks ...Sink[P]) error {
+	sw.Wait()
+	errs := make([]error, 0, len(sinks))
+	for _, s := range sinks {
+		errs = append(errs, s.Close())
+	}
+	return errors.Join(errs...)
 }
