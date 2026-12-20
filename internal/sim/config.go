@@ -49,10 +49,12 @@ func (sc *SimConfig) applyDefaults() {
 		sc.Workers = runtime.NumCPU()
 	}
 	if sc.MaxSpeed == 0.0 {
-		sc.MaxSpeed = 20
+		sc.MaxSpeed = 36
 	}
 	if sc.MinSpeed == 0.0 {
-		sc.MinSpeed = 5
+		sc.MinSpeed = 8
 	}
-
+	if sc.Mover == nil {
+		sc.Mover = WalkRandom(time.Minute * 5)
+	}
 }
