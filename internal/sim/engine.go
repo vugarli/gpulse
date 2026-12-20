@@ -131,8 +131,12 @@ func (engine *Engine) Run(ctx context.Context) (err error) {
 
 	for tick := 0; ; tick++ {
 
-		simNow := engine.config.StartTime.Add(time.Duration(tick) * engine.config.TickDuration)
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
 
+		simNow := engine.config.StartTime.Add(time.Duration(tick) * engine.config.TickDuration)
+		// TODO  Add backfill mode. speedup
 		wallNow := wallStart.Add(time.Duration(tick) * engine.config.TickDuration)
 		if wait := time.Until(wallNow); wait > 0 {
 			// Now user can cancel mid tick
