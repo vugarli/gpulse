@@ -66,7 +66,7 @@ func (w *worker) tick(now time.Time, dt time.Duration) {
 	}
 }
 
-func (engine *Engine) Run(ctx context.Context) {
+func (engine *Engine) Run(ctx context.Context) error {
 	entities := engine.spawn()
 	shards := make([][]*Entity, engine.config.Workers)
 	for i, e := range entities {
@@ -79,6 +79,17 @@ func (engine *Engine) Run(ctx context.Context) {
 			entities: s,
 		})
 	}
+
+	out := make(chan []*models.Message, 4)
+	go func() {
+		for batch := range out {
+			for _, s := range engine.config.Sinks {
+				if err := s.Send(ctx, batch); err != nil {
+					//report err
+				}
+			}
+		}
+	}()
 
 	wallStart := time.Now()
 	for tick := 0; ; tick++ {
@@ -104,7 +115,12 @@ func (engine *Engine) Run(ctx context.Context) {
 		for _, w := range workers {
 			outBuffer = append(outBuffer, w.outBuffer...)
 		}
-		// TODO send to sink via channel. Channel buffer size aprox mult batch size
+
+		select {
+		case out <- outBuffer:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
 	}
 
 }

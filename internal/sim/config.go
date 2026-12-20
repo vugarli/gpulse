@@ -19,8 +19,8 @@ type SimConfig struct {
 	MaxSpeed float64
 	MinSpeed float64
 
-	//Sinks     []Sink
-	//TruthSink Sink
+	Sinks     []Sink
+	TruthSink Sink
 }
 
 /*
