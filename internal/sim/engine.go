@@ -12,7 +12,15 @@ import (
 )
 
 type Engine struct {
-	config SimConfig
+	config Config
+}
+
+func NewEngine(cnfg Config) (*Engine, error) {
+	cnfg.applyDefaults()
+	if err := cnfg.validate(); err != nil {
+		return nil, err
+	}
+	return &Engine{config: cnfg}, nil
 }
 
 func (e *Engine) spawn() []*Entity {
@@ -30,7 +38,7 @@ func (e *Engine) spawn() []*Entity {
 			Heading: entRNG.Float64() * 360,
 			Mode:    Mode(entRNG.Float64()),
 			rng:     entRNG,
-			mover:   e.config.Mover(entities[i], e.config.World),
+			mover:   e.config.Mover(entities[i], &e.config.World),
 		}
 	}
 	return entities

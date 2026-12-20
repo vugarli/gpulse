@@ -13,7 +13,3 @@ type Sink[T Payload] interface {
 	Send(ctx context.Context, batch []T) error
 	Close() error
 }
-
-type ClosableSink interface {
-	Close() error
-}

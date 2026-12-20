@@ -12,6 +12,10 @@ type FileSink[P Payload] struct {
 	fileHandler WriterCloserSyncer
 }
 
+func NewFileSink[P Payload](path string) *FileSink[P] {
+	return &FileSink[P]{FilePath: path}
+}
+
 type WriterCloserSyncer interface {
 	io.WriteCloser
 	Sync() error

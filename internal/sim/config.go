@@ -1,16 +1,19 @@
 package sim
 
 import (
-	"github.com/vugarli/gpulse/internal/sim/models"
-	"github.com/vugarli/gpulse/internal/sink"
+	"errors"
+	"fmt"
 	"runtime"
 	"time"
+
+	"github.com/vugarli/gpulse/internal/sim/models"
+	"github.com/vugarli/gpulse/internal/sink"
 )
 
-type SimConfig struct {
+type Config struct {
 	Seed         int
 	Entities     uint64
-	World        *World
+	World        World
 	TickDuration time.Duration
 	StartTime    time.Time
 
@@ -25,20 +28,44 @@ type SimConfig struct {
 	TruthSink sink.Sink[*models.Truth]
 }
 
-/*
+func (sc *Config) ConfigureMessageSinks(ms ...sink.Sink[*models.Message]) {
+	for _, s := range ms {
+		if s != nil {
+			sc.Sinks = append(sc.Sinks, s)
+		}
+	}
+}
 
-sc := SimConfig{}
-sc.applyDefaults()
+func (sc *Config) ConfigureTruthSink(ts sink.Sink[*models.Truth]) {
+	sc.TruthSink = ts
+}
 
-e = EngineFromConfig(sc)
-e.Run()
+func validateWorkers(w int) error {
+	if w <= 0 {
+		return fmt.Errorf("Number of Workers need to be positive integer")
+	}
+	return nil
+}
+func validateSpeed(s float64) error {
+	if s < 0 {
+		return fmt.Errorf("Speed can't set to negative integer")
+	}
+	return nil
+}
 
+func (sc Config) validate() error {
+	var errs = []error{}
+	errs = append(errs, validateWorkers(sc.Workers))
+	errs = append(errs, validateSpeed(sc.MaxSpeed))
+	errs = append(errs, validateSpeed(sc.MinSpeed))
 
-*/
+	if len(sc.Sinks) == 0 && sc.TruthSink == nil {
+		errs = append(errs, fmt.Errorf("Need to configure at least one sink!"))
+	}
+	return errors.Join(errs...)
+}
 
-// TODO validate method
-
-func (sc *SimConfig) applyDefaults() {
+func (sc *Config) applyDefaults() {
 	if sc.StartTime.IsZero() {
 		sc.StartTime = time.Now().UTC().Truncate(sc.TickDuration)
 	}
