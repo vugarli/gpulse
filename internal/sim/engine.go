@@ -52,7 +52,8 @@ func (w *worker) tick(now time.Time, dt time.Duration) {
 
 		if !e.NextEmit.Before(now) && e.Mode != Offline {
 
-			// TODO When the entity becomes online NextEmit is far in the past so it would emit on every tick until caught up or emit burst
+			// TODO When the entity becomes offline need to buffer events to later burst when it becomes online.
+			// NextEmit is far in the past so it would emit on every tick until caught up or emit burst
 			e.NextEmit = e.NextEmit.Add(e.EmitEvery)
 
 			w.outBuffer = append(w.outBuffer, &models.Message{
@@ -123,7 +124,12 @@ func (engine *Engine) Run(ctx context.Context) (err error) {
 
 		wallNow := wallStart.Add(time.Duration(tick) * engine.config.TickDuration)
 		if wait := time.Until(wallNow); wait > 0 {
-			time.Sleep(wait)
+			// Now user can cancel mid tick
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case <-time.After(wait):
+			}
 		}
 
 		var wg sync.WaitGroup
