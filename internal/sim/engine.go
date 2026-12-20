@@ -94,6 +94,7 @@ func (engine *Engine) Run(ctx context.Context) (err error) {
 		func() {
 			for batch := range out {
 				for _, s := range engine.config.Sinks {
+					// TODO retry policy
 					if err := s.Send(context.Background(), batch); err != nil {
 						//report err
 					}
@@ -105,6 +106,7 @@ func (engine *Engine) Run(ctx context.Context) (err error) {
 	truthSinkWg.Go(
 		func() {
 			for batch := range truth {
+				// TODO retry policy
 				if err := engine.config.TruthSink.Send(context.Background(), batch); err != nil {
 					//report err
 				}

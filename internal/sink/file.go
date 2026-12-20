@@ -3,20 +3,28 @@ package sink
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"os"
 )
 
 type FileSink[P Payload] struct {
 	FilePath    string
-	fileHandler *os.File
+	fileHandler WriterCloserSyncer
+}
+
+type WriterCloserSyncer interface {
+	io.WriteCloser
+	Sync() error
 }
 
 func (f *FileSink[P]) Send(ctx context.Context, batch []P) error {
 	var err error
+	var file *os.File
 	if f.fileHandler == nil {
-		if f.fileHandler, err = os.OpenFile(f.FilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644); err != nil {
+		if file, err = os.OpenFile(f.FilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644); err != nil {
 			return err
 		}
+		f.fileHandler = file
 	}
 	return writeToFile(batch, f)
 }
