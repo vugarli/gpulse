@@ -1,0 +1,42 @@
+package sink
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+)
+
+type FileSink[P Payload] struct {
+	FilePath    string
+	fileHandler *os.File
+}
+
+func (f *FileSink[P]) Send(ctx context.Context, batch []P) error {
+	var err error
+	if f.fileHandler == nil {
+		if f.fileHandler, err = os.OpenFile(f.FilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644); err != nil {
+			return err
+		}
+	}
+	return writeToFile(batch, f)
+}
+
+func (f *FileSink[P]) Close() error {
+	if f.fileHandler == nil {
+		return nil
+	}
+
+	err := f.fileHandler.Close()
+	f.fileHandler = nil
+
+	return err
+}
+
+func writeToFile[P Payload](batch []P, f *FileSink[P]) error {
+	for _, message := range batch {
+		if err := json.NewEncoder(f.fileHandler).Encode(message); err != nil {
+			return err
+		}
+	}
+	return f.fileHandler.Sync()
+}

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/vugarli/gpulse/internal/sim/models"
+	"github.com/vugarli/gpulse/internal/sink"
 )
 
 type Engine struct {
@@ -156,7 +157,7 @@ func (engine *Engine) Run(ctx context.Context) (err error) {
 }
 
 // Waits for sinks to finish and closes them
-func closeSinks[P Payload](sw *sync.WaitGroup, sinks ...Sink[P]) error {
+func closeSinks[P sink.Payload](sw *sync.WaitGroup, sinks ...sink.Sink[P]) error {
 	sw.Wait()
 	errs := make([]error, 0, len(sinks))
 	for _, s := range sinks {

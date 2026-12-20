@@ -1,8 +1,7 @@
-package sim
+package sink
 
 import (
 	"context"
-
 	"github.com/vugarli/gpulse/internal/sim/models"
 )
 

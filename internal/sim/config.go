@@ -1,10 +1,10 @@
 package sim
 
 import (
+	"github.com/vugarli/gpulse/internal/sim/models"
+	"github.com/vugarli/gpulse/internal/sink"
 	"runtime"
 	"time"
-
-	"github.com/vugarli/gpulse/internal/sim/models"
 )
 
 type SimConfig struct {
@@ -21,8 +21,8 @@ type SimConfig struct {
 	MaxSpeed float64
 	MinSpeed float64
 
-	Sinks     []Sink[*models.Message]
-	TruthSink Sink[*models.Truth]
+	Sinks     []sink.Sink[*models.Message]
+	TruthSink sink.Sink[*models.Truth]
 }
 
 /*
