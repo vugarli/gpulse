@@ -16,6 +16,8 @@ type Config struct {
 	World        World
 	TickDuration time.Duration
 	StartTime    time.Time
+	SimSpeedup   float64
+	SimDuration  time.Duration // 0 means not set
 
 	Mover   MoverFactory
 	Workers int
@@ -52,12 +54,27 @@ func validateSpeed(s float64) error {
 	}
 	return nil
 }
+func validateSimSpeedup(s float64) error {
+	if s < 0 {
+		return fmt.Errorf("SimSpeed can't set to negative integer")
+	}
+	return nil
+}
+func validateWorld(w World) error {
+	if w.MaxLat == 0 || w.MinLat == 0 || w.MaxLong == 0 || w.MinLong == 0 {
+		return fmt.Errorf("Invalid World")
+	}
+	return nil
+}
 
 func (sc Config) validate() error {
 	var errs = []error{}
+
 	errs = append(errs, validateWorkers(sc.Workers))
+	errs = append(errs, validateWorld(sc.World))
 	errs = append(errs, validateSpeed(sc.MaxSpeed))
 	errs = append(errs, validateSpeed(sc.MinSpeed))
+	errs = append(errs, validateSimSpeedup(sc.MinSpeed))
 
 	if len(sc.Sinks) == 0 && sc.TruthSink == nil {
 		errs = append(errs, fmt.Errorf("Need to configure at least one sink!"))
@@ -67,10 +84,13 @@ func (sc Config) validate() error {
 
 func (sc *Config) applyDefaults() {
 	if sc.StartTime.IsZero() {
-		sc.StartTime = time.Now().UTC().Truncate(sc.TickDuration)
+		sc.StartTime = time.Date(2049, time.June, 30, 13, 30, 0, 0, time.Local).Truncate(sc.TickDuration)
 	}
 	if sc.TickDuration == 0 {
 		sc.TickDuration = time.Second
+	}
+	if sc.SimSpeedup < 0 {
+		sc.SimSpeedup = 0
 	}
 	if sc.Workers == 0 {
 		sc.Workers = runtime.NumCPU()
