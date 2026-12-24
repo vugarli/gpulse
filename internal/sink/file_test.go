@@ -3,7 +3,7 @@ package sink
 import (
 	"testing"
 
-	"github.com/vugarli/gpulse/internal/sim/models"
+	"github.com/vugarli/gpuls/internal/sim/models"
 )
 
 type StubFile struct {

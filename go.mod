@@ -1,4 +1,4 @@
-module github.com/vugarli/gpulse
+module github.com/vugarli/gpuls
 
 go 1.25.1
 

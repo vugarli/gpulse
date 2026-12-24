@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/vugarli/gpulse/internal/sim"
+	"github.com/vugarli/gpuls/internal/sim"
 	"gopkg.in/yaml.v3"
 )
 
@@ -201,7 +201,7 @@ func (o *options) summary(c *cobra.Command) {
 	if start == "" {
 		start = "engine default"
 	}
-	fmt.Fprintf(c.ErrOrStderr(), `gpulse  seed=%d  entities=%d  workers=%d  mover=%s
+	fmt.Fprintf(c.ErrOrStderr(), `gpuls  seed=%d  entities=%d  workers=%d  mover=%s
         area %s, speed %g-%g m/s
         start %s, duration %s, tick %s, speedup %s
 `, o.seed, o.entities, o.workers, o.mover, o.bbox, o.speedMin, o.speedMax,

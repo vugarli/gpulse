@@ -2,7 +2,7 @@ package sink
 
 import (
 	"context"
-	"github.com/vugarli/gpulse/internal/sim/models"
+	"github.com/vugarli/gpuls/internal/sim/models"
 )
 
 type Payload interface {

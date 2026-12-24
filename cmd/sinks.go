@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/vugarli/gpulse/internal/sim/models"
-	"github.com/vugarli/gpulse/internal/sink"
+	"github.com/vugarli/gpuls/internal/sim/models"
+	"github.com/vugarli/gpuls/internal/sink"
 )
 
 // records delivery results, since the engine ignores Send errors.

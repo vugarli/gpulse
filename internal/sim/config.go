@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/vugarli/gpulse/internal/sim/models"
-	"github.com/vugarli/gpulse/internal/sink"
+	"github.com/vugarli/gpuls/internal/sim/models"
+	"github.com/vugarli/gpuls/internal/sink"
 )
 
 type Config struct {
